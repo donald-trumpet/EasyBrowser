@@ -9,13 +9,32 @@ echo "=== EasyBrowser armeabi-v7a build $(date -u) ==="
 uname -a
 java -version 2>&1 | head -3 || true
 
-# Java 21 via SDKMAN (Gradle 9.4 / AGP 9.2 need JDK 17+)
-export SDKMAN_DIR="$HOME/.sdkman"
-if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then source "$SDKMAN_DIR/bin/sdkman-init.sh"; fi
-sdk install java 21-tem || sdk install java 17-tem || true
-export JAVA_HOME="$(echo $HOME/.sdkman/candidates/java/*/ | awk '{print $1}')"
-export PATH="$JAVA_HOME/bin:$PATH"
-echo "JAVA_HOME=$JAVA_HOME"
+# Pick a working JDK 17+ (universal image ships JDK 21; SDKMAN is a fallback)
+JV=$(java -version 2>&1 | head -1)
+case "$JV" in
+  *21.*|*25.*|*17.*) echo "system java ok: $JV" ;;
+  *)
+    echo "system java not new enough ($JV); trying SDKMAN"
+    for d in "$HOME/.sdkman" /usr/local/sdkman /opt/sdkman; do
+      if [ -s "$d/bin/sdkman-init.sh" ]; then export SDKMAN_DIR="$d"; source "$d/bin/sdkman-init.sh"; break; fi
+    done
+    sdk install java 21-tem || sdk install java 17-tem || true
+    ;;
+esac
+if [ -n "${SDKMAN_DIR:-}" ] && [ -d "$SDKMAN_DIR/candidates/java/current" ]; then
+  export JAVA_HOME="$SDKMAN_DIR/candidates/java/current"
+elif [ -d "$HOME/.sdkman/candidates/java/current" ]; then
+  export JAVA_HOME="$HOME/.sdkman/candidates/java/current"
+elif command -v java >/dev/null 2>&1; then
+  JH=$(dirname $(dirname $(readlink -f $(which java))))
+  if [ -d "$JH/bin" ]; then export JAVA_HOME="$JH"; fi
+fi
+if [ -n "${JAVA_HOME:-}" ] && [ -d "$JAVA_HOME" ]; then
+  export PATH="$JAVA_HOME/bin:$PATH"
+else
+  unset JAVA_HOME
+fi
+echo "JAVA_HOME=${JAVA_HOME:-unset}"
 java -version
 
 # Android SDK inside the codespace home
