@@ -76,10 +76,14 @@ APK=$(find app/build/outputs/apk/modern/release -name '*.apk' | head -1)
 if [ -n "$APK" ]; then cp "$APK" EasyBrowser-2.7.2-armv7a.apk; fi
 cp "$LOG" build.log.txt || true
 
-# Publish APK + log to orphan branch armv7-apk using codespace git credentials
+# Publish APK + log to orphan branch armv7-apk using codespace git credentials.
+# Delete any existing local armv7-apk first: checkout --orphan fails if a
+# local branch of that name already exists (e.g. fetched from the remote).
 git config user.name "donald-trumpet"
 git config user.email "84507470+donald-trumpet@users.noreply.github.com"
+git branch -D armv7-apk 2>/dev/null || true
 git checkout --orphan armv7-apk
+echo "publish: on branch $(git branch --show-current)"
 git rm -rf . >/dev/null 2>&1 || true
 if [ -f EasyBrowser-2.7.2-armv7a.apk ]; then git add -f EasyBrowser-2.7.2-armv7a.apk; fi
 git add -f build.log.txt
