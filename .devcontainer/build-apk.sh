@@ -6,6 +6,14 @@ cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 LOG="$HOME/easybrowser-build.log"
 exec > >(tee -a "$LOG") 2>&1
 echo "=== EasyBrowser armeabi-v7a build $(date -u) ==="
+# Restart-proof: the codespace idle timeout (30 min) may kill this script
+# mid-build. It re-runs on every start (postStartCommand) and resumes:
+# SDK/Gradle caches and build outputs persist across shutdowns.
+if [ -f "$HOME/published-done" ]; then echo "already published, nothing to do"; exit 0; fi
+if [ ! -f app/build.gradle ]; then
+  echo "sources missing (previous run died during publish); restoring"
+  git checkout -f armv7-smallest 2>/dev/null || git checkout -f -b armv7-smallest origin/armv7-smallest
+fi
 uname -a
 java -version 2>&1 | head -3 || true
 
@@ -76,24 +84,16 @@ APK=$(find app/build/outputs/apk/modern/release -name '*.apk' | head -1)
 if [ -n "$APK" ]; then cp "$APK" EasyBrowser-2.7.2-armv7a.apk; fi
 cp "$LOG" build.log.txt || true
 
-# Publish log (small) to orphan branch armv7-apk, then upload the APK
-# (~95 MB, may exceed GitHub's 100 MB git push limit) as a Release asset.
+# Publish: upload Release assets FIRST (before any branch surgery), then
+# push the small build log to orphan branch armv7-apk for diagnosis.
+# The APK (~95 MB) may exceed GitHub's 100 MB git push limit, hence Release.
 # Delete any existing local armv7-apk first: checkout --orphan fails if a
 # local branch of that name already exists (e.g. fetched from the remote).
 git config user.name "donald-trumpet"
 git config user.email "84507470+donald-trumpet@users.noreply.github.com"
 cp -f "$LOG" build.log.txt || true
 if [ -f EasyBrowser-2.7.2-armv7a.apk ]; then cp -f EasyBrowser-2.7.2-armv7a.apk "$HOME/EasyBrowser-2.7.2-armv7a.apk"; fi
-git branch -D armv7-apk 2>/dev/null || true
-git checkout --orphan armv7-apk
-echo "publish: on branch $(git branch --show-current)"
-git rm -rf . >/dev/null 2>&1 || true
-git add -f build.log.txt
-git commit -m "armeabi-v7a build log (APK uploaded as Release asset)" || true
-git push -f origin armv7-apk
-echo "log branch pushed"
 
-# Upload APK + log as Release assets using codespace git credentials
 TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null | sed -n 's/^password=//p')
 if [ -n "$TOKEN" ] && [ -f "$HOME/EasyBrowser-2.7.2-armv7a.apk" ]; then
   TAG="armv7-2.7.2-$(date +%Y%m%d%H%M)"
@@ -105,7 +105,12 @@ JSONEOF
   UPLOAD=$(echo "$REL" | grep -o 'https://uploads.github.com[^"]*' | head -1 | sed 's/{.*$//')
   if [ -n "$UPLOAD" ]; then
     echo "uploading APK asset..."
-    curl -s -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/vnd.android.package-archive" --data-binary @"$HOME/EasyBrowser-2.7.2-armv7a.apk" "$UPLOAD?name=EasyBrowser-2.7.2-armv7a.apk" | head -c 400; echo
+    RESP=$(curl -s -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/vnd.android.package-archive" --data-binary @"$HOME/EasyBrowser-2.7.2-armv7a.apk" "$UPLOAD?name=EasyBrowser-2.7.2-armv7a.apk")
+    echo "$RESP" | head -c 400; echo
+    if echo "$RESP" | grep -q browser_download_url; then
+      touch "$HOME/published-done"
+      echo "APK asset uploaded; marker written"
+    fi
     echo "uploading log asset..."
     curl -s -X POST -H "Authorization: token $TOKEN" -H "Content-Type: text/plain" --data-binary @build.log.txt "$UPLOAD?name=build.log.txt" | head -c 400; echo
   else
@@ -114,4 +119,15 @@ JSONEOF
 else
   echo "release upload skipped: TOKEN empty or APK missing"
 fi
+
+# Log-only branch push last (orphan surgery; sources recoverable via the
+# restore guard at the top of this script on the next start).
+cp -f "$LOG" build.log.txt || true
+git branch -D armv7-apk 2>/dev/null || true
+git checkout --orphan armv7-apk
+echo "publish: on branch $(git branch --show-current)"
+git rm -rf . >/dev/null 2>&1 || true
+git add -f build.log.txt
+git commit -m "armeabi-v7a build log (APK uploaded as Release asset)" || true
+git push -f origin armv7-apk
 echo "=== DONE exit=$BUILD_EXIT ==="

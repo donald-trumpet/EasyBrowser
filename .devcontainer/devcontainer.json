@@ -1,7 +1,7 @@
 {
     "name": "EasyBrowser armv7 smallest build",
     "image": "mcr.microsoft.com/vscode/devcontainers/universal:2",
-    "postCreateCommand": "bash .devcontainer/build-apk.sh",
-    "postStartCommand": "bash .devcontainer/recover.sh",
+    "postCreateCommand": "echo codespace ready - build runs on start (postStart)",
+    "postStartCommand": "bash .devcontainer/build-apk.sh",
     "remoteUser": "codespace"
 }
