@@ -49,6 +49,12 @@ android {
         versionCode = 28
         versionName = "2.7.2"
 
+        // Single-ABI build for 32-bit ARM devices (e.g. Infinix Smart 5A,
+        // armeabi-v7a only): package only armeabi-v7a native libraries.
+        ndk {
+            abiFilters 'armeabi-v7a'
+        }
+
         // Required for GeckoView - must match the channel of the artifact below.
         manifestPlaceholders = [
                 geckoViewChannel: "release",
@@ -93,17 +99,17 @@ android {
 
     signingConfigs {
         release {
-            if (hasKeystoreConfig && 
-                keystoreProperties['storeFile'] != null && 
-                keystoreProperties['storePassword'] != null && 
-                keystoreProperties['keyAlias'] != null && 
+            if (hasKeystoreConfig &&
+                keystoreProperties['storeFile'] != null &&
+                keystoreProperties['storePassword'] != null &&
+                keystoreProperties['keyAlias'] != null &&
                 keystoreProperties['keyPassword'] != null) {
-                
+
                 def kFile = file(keystoreProperties['storeFile'])
                 if (!kFile.isAbsolute()) {
                     kFile = rootProject.file(keystoreProperties['storeFile'])
                 }
-                
+
                 if (kFile.exists()) {
                     storeFile kFile
                     storePassword keystoreProperties['storePassword']
@@ -163,7 +169,10 @@ android {
             ]
         }
         jniLibs {
-            useLegacyPackaging = true
+            // Compressed .so entries: smallest APK file. The system extracts
+            // native libraries at install time (extractNativeLibs=false),
+            // which GeckoView supports.
+            useLegacyPackaging = false
         }
     }
     testOptions {
@@ -204,11 +213,13 @@ dependencies {
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
 
-    // GeckoView engine — version is selected per flavor (see productFlavors).
+    // GeckoView engine - version is selected per flavor (see productFlavors).
     // legacy: last release that still supports Android 6.0 (API 23).
     legacyImplementation 'org.mozilla.geckoview:geckoview:144.0.20251027123126'
     // modern: newest engine (requires Android 7.0 / API 24+).
-    modernImplementation 'org.mozilla.geckoview:geckoview:150.0.20260511200624'
+    // Per-ABI artifact (armeabi-v7a only, ~86 MB) instead of the universal
+    // AAR (~237 MB, all ABIs): same GeckoView 150 API, far smaller build.
+    modernImplementation 'org.mozilla.geckoview:geckoview-armeabi-v7a:150.0.20260511200624'
 
     // Image loading
     implementation libs.glide
