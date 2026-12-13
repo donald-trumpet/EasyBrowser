@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Runs inside GitHub Codespace (postCreate). Builds the smallest signed
+# armeabi-v7a release APK and pushes it to the armv7-apk branch.
+set -u
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+LOG="$HOME/easybrowser-build.log"
+exec > >(tee -a "$LOG") 2>&1
+echo "=== EasyBrowser armeabi-v7a build $(date -u) ==="
+uname -a
+java -version 2>&1 | head -3 || true
+
+# Java 21 via SDKMAN (Gradle 9.4 / AGP 9.2 need JDK 17+)
+export SDKMAN_DIR="$HOME/.sdkman"
+if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then source "$SDKMAN_DIR/bin/sdkman-init.sh"; fi
+sdk install java 21-tem || sdk install java 17-tem || true
+export JAVA_HOME="$(echo $HOME/.sdkman/candidates/java/*/ | awk '{print $1}')"
+export PATH="$JAVA_HOME/bin:$PATH"
+echo "JAVA_HOME=$JAVA_HOME"
+java -version
+
+# Android SDK inside the codespace home
+export ANDROID_HOME="$HOME/android-sdk"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+mkdir -p "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/dl"
+if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+  curl -sL -o "$ANDROID_HOME/dl/cmdtools.zip" https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+  unzip -oq "$ANDROID_HOME/dl/cmdtools.zip" -d "$ANDROID_HOME/cmdline-tools"
+  rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+  mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+fi
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+yes | sdkmanager --licenses >/dev/null 2>&1 || true
+sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools" || sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+
+printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+
+# Release keystore kept only in this codespace home (never committed)
+KS="$HOME/easybrowser-release.jks"
+KSP="easybrowser-armv7"
+if [ ! -f "$KS" ]; then
+  keytool -genkeypair -keystore "$KS" -alias release -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KSP" -keypass "$KSP" -dname "CN=EasyBrowser"
+fi
+cat > keystore.properties <<EOF
+storeFile=$KS
+storePassword=$KSP
+keyAlias=release
+keyPassword=$KSP
+EOF
+
+chmod +x gradlew
+./gradlew :app:assembleModernRelease --stacktrace
+BUILD_EXIT=$?
+echo "GRADLE_EXIT=$BUILD_EXIT"
+ls -lh app/build/outputs/apk/modern/release/ || true
+
+APK=$(find app/build/outputs/apk/modern/release -name '*.apk' | head -1)
+if [ -n "$APK" ]; then cp "$APK" EasyBrowser-2.7.2-armv7a.apk; fi
+cp "$LOG" build.log.txt || true
+
+# Publish APK + log to orphan branch armv7-apk using codespace git credentials
+git config user.name "donald-trumpet"
+git config user.email "84507470+donald-trumpet@users.noreply.github.com"
+git checkout --orphan armv7-apk
+git rm -rf . >/dev/null 2>&1 || true
+if [ -f EasyBrowser-2.7.2-armv7a.apk ]; then git add -f EasyBrowser-2.7.2-armv7a.apk; fi
+git add -f build.log.txt
+git commit -m "armeabi-v7a release APK (build log included)" || true
+git push -f origin armv7-apk
+echo "=== DONE exit=$BUILD_EXIT pushed armv7-apk ==="
