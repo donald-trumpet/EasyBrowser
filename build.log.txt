@@ -1,0 +1,157 @@
+=== EasyBrowser armeabi-v7a build Sun Dec 13 17:14:12 UTC 2026 ===
+Linux codespaces-66a392 6.8.0-1070-azure #78~22.04.1-Ubuntu SMP Thu Sep 24 18:46:45 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+openjdk version "21.0.7" 2025-04-15 LTS
+OpenJDK Runtime Environment Microsoft-11369942 (build 21.0.7+6-LTS)
+OpenJDK 64-Bit Server VM Microsoft-11369942 (build 21.0.7+6-LTS, mixed mode, sharing)
+system java ok: openjdk version "21.0.7" 2025-04-15 LTS
+JAVA_HOME=/usr/local/sdkman/candidates/java/current
+openjdk version "21.0.7" 2025-04-15 LTS
+OpenJDK Runtime Environment Microsoft-11369942 (build 21.0.7+6-LTS)
+OpenJDK 64-Bit Server VM Microsoft-11369942 (build 21.0.7+6-LTS, mixed mode, sharing)
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...                                                                                              Warning: Failed to find package 'platforms;android-37'
+[===                                    ] 10% Computing updates...              Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...                                                                                              Warning: Failed to find package 'platforms;android-37'
+[===                                    ] 10% Computing updates...              Generating 2,048 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 10,000 days
+	for: CN=EasyBrowser
+Downloading https://services.gradle.org/distributions/gradle-9.4.1-all.zip
+......................10%.......................20%.......................30%......................40%.......................50%.......................60%......................70%.......................80%.......................90%.......................100%
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Checking the license for package Android SDK Build-Tools 36 in /home/codespace/android-sdk/licenses
+License for package Android SDK Build-Tools 36 accepted.
+Preparing "Install Android SDK Build-Tools 36 v.36.0.0".
+"Install Android SDK Build-Tools 36 v.36.0.0" ready.
+Installing Android SDK Build-Tools 36 in /home/codespace/android-sdk/build-tools/36.0.0
+"Install Android SDK Build-Tools 36 v.36.0.0" complete.
+"Install Android SDK Build-Tools 36 v.36.0.0" finished.
+Checking the license for package Android SDK Platform 37.0 in /home/codespace/android-sdk/licenses
+License for package Android SDK Platform 37.0 accepted.
+Preparing "Install Android SDK Platform 37.0 (revision 2)".
+"Install Android SDK Platform 37.0 (revision 2)" ready.
+Installing Android SDK Platform 37.0 in /home/codespace/android-sdk/platforms/android-37.0
+"Install Android SDK Platform 37.0 (revision 2)" complete.
+"Install Android SDK Platform 37.0 (revision 2)" finished.
+[=========                              ] 25%                                   
+Checking the license for package Android SDK Platform-Tools in /home/codespace/android-sdk/licenses
+License for package Android SDK Platform-Tools accepted.
+Preparing "Install Android SDK Platform-Tools v.37.0.3".
+"Install Android SDK Platform-Tools v.37.0.3" ready.
+Installing Android SDK Platform-Tools in /home/codespace/android-sdk/platform-tools
+"Install Android SDK Platform-Tools v.37.0.3" complete.
+"Install Android SDK Platform-Tools v.37.0.3" finished.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preModernReleaseBuild UP-TO-DATE
+> Task :app:mergeModernReleaseJniLibFolders
+> Task :app:mergeModernReleaseNativeLibs
+> Task :app:mergeModernReleaseArtProfile
+> Task :app:expandModernReleaseL8ArtProfileWildcards
+
+> Task :app:stripModernReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libclearkey.so, libcrashhelper.so, libcrashtools.so, libfreebl3.so, libgkcodecs.so, liblgpllibs.so, libmozavcodec.so, libmozavutil.so, libmozglue.so, libnss3.so, libplugin-container.so, libsoftokn3.so, libxul.so. Run with --info option to learn more.
+
+> Task :app:checkModernReleaseDuplicateClasses
+> Task :app:extractModernReleaseNativeSymbolTables
+> Task :app:mergeModernReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:dataBindingMergeDependencyArtifactsModernRelease
+> Task :app:generateModernReleaseResources
+> Task :app:processModernReleaseNavigationResources
+> Task :app:dataBindingTriggerModernRelease
+> Task :app:generateModernReleaseBuildConfig
+> Task :app:mergeModernReleaseResources
+> Task :app:javaPreCompileModernRelease
+> Task :app:packageModernReleaseResources
+> Task :app:parseModernReleaseLocalResources
+> Task :app:checkModernReleaseAarMetadata
+> Task :app:dataBindingGenBaseClassesModernRelease
+> Task :app:mapModernReleaseSourceSetPaths
+> Task :app:compileModernReleaseNavigationResources
+> Task :app:createModernReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksModernRelease
+> Task :app:generateModernReleaseRFile
+
+> Task :app:processModernReleaseMainManifest
+/workspaces/EasyBrowser/app/src/main/AndroidManifest.xml:43:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+/workspaces/EasyBrowser/app/src/main/AndroidManifest.xml:31:5-219:19 Warning:
+	application@android:extractNativeLibs was tagged at AndroidManifest.xml:31 to replace other declarations but no other declaration present
+
+> Task :app:processModernReleaseManifest
+> Task :app:processModernReleaseManifestForPackage
+> Task :app:compileModernReleaseKotlin
+> Task :app:processModernReleaseResources
+> Task :app:extractProguardFiles
+> Task :app:mergeModernReleaseStartupProfile
+> Task :app:generateModernReleaseAssets UP-TO-DATE
+> Task :app:mergeModernReleaseAssets
+> Task :app:compressModernReleaseAssets
+> Task :app:extractModernReleaseVersionControlInfo
+> Task :app:collectModernReleaseDependencies
+> Task :app:sdkModernReleaseDependencyData
+> Task :app:validateSigningModernRelease
+> Task :app:writeModernReleaseAppMetadata
+> Task :app:writeModernReleaseSigningConfigVersions
+
+> Task :app:compileModernReleaseKotlin
+w: file:///workspaces/EasyBrowser/app/src/main/java/com/webstudio/easybrowser/ui/downloads/DownloadFileType.kt:13:29 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///workspaces/EasyBrowser/app/src/main/java/com/webstudio/easybrowser/ui/extensions/ExtensionsScreen.kt:352:51 'val Icons.Filled.StarHalf: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.StarHalf.
+
+> Task :app:compileModernReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeModernReleaseGeneratedProguardFiles
+> Task :app:processModernReleaseJavaRes
+> Task :app:expandModernReleaseArtProfileWildcards
+> Task :app:mergeModernReleaseJavaResource
+> Task :app:generateModernReleaseLintVitalReportModel
+> Task :app:minifyModernReleaseWithR8
+> Task :app:lintVitalAnalyzeModernRelease
+> Task :app:lintVitalReportModernRelease
+> Task :app:lintVitalModernRelease
+> Task :app:convertShrunkResourcesToBinaryModernRelease
+> Task :app:optimizeModernReleaseResources
+> Task :app:l8DexDesugarLibModernRelease
+> Task :app:compileModernReleaseArtProfile
+> Task :app:packageModernRelease
+> Task :app:createModernReleaseApkListingFileRedirect
+> Task :app:assembleModernRelease
+
+[Incubating] Problems report is available at: file:///workspaces/EasyBrowser/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 12m 2s
+54 actionable tasks: 54 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html
+GRADLE_EXIT=0
+total 150M
+-rw-rw-rw-  1 codespace codespace 150M Dec 13 17:26 app-modern-release.apk
+drwxrwxrwx+ 4 codespace codespace 4.0K Dec 13 17:26 baselineProfiles
+-rw-rw-rw-  1 codespace codespace  754 Dec 13 17:26 output-metadata.json
+release create: {
+  "url": "https://api.github.com/repos/donald-trumpet/EasyBrowser/releases/480639863",
+  "assets_url": "https://api.github.com/repos/donald-trumpet/EasyBrowser/releases/480639863/assets",
+  "upload_url": "https://uploads.github.com/repos/donald-trumpet/EasyBrowser/releases/480639863/assets{?name,label}",
+  "html_url": "https://github.com/donald-trumpet/EasyBrowser/releases/tag/ar
+uploading APK asset...
+{"url":"https://api.github.com/repos/donald-trumpet/EasyBrowser/releases/assets/875609564","id":875609564,"node_id":"RA_kwDOWRlUuM40ML3c","name":"EasyBrowser-2.7.2-armv7a.apk","label":"","uploader":{"login":"donald-trumpet","id":84507470,"node_id":"MDQ6VXNlcjg0NTA3NDcw","avatar_url":"https://avatars.githubusercontent.com/u/84507470?v=4","gravatar_id":"","url":"https://api.github.com/users/donald-t
+APK asset uploaded; marker written
+uploading log asset...
+{"url":"https://api.github.com/repos/donald-trumpet/EasyBrowser/releases/assets/875610412","id":875610412,"node_id":"RA_kwDOWRlUuM40MMEs","name":"build.log.txt","label":"","uploader":{"login":"donald-trumpet","id":84507470,"node_id":"MDQ6VXNlcjg0NTA3NDcw","avatar_url":"https://avatars.githubusercontent.com/u/84507470?v=4","gravatar_id":"","url":"https://api.github.com/users/donald-trumpet","html_u
