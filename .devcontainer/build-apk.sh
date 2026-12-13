@@ -76,17 +76,42 @@ APK=$(find app/build/outputs/apk/modern/release -name '*.apk' | head -1)
 if [ -n "$APK" ]; then cp "$APK" EasyBrowser-2.7.2-armv7a.apk; fi
 cp "$LOG" build.log.txt || true
 
-# Publish APK + log to orphan branch armv7-apk using codespace git credentials.
+# Publish log (small) to orphan branch armv7-apk, then upload the APK
+# (~95 MB, may exceed GitHub's 100 MB git push limit) as a Release asset.
 # Delete any existing local armv7-apk first: checkout --orphan fails if a
 # local branch of that name already exists (e.g. fetched from the remote).
 git config user.name "donald-trumpet"
 git config user.email "84507470+donald-trumpet@users.noreply.github.com"
+cp -f "$LOG" build.log.txt || true
+if [ -f EasyBrowser-2.7.2-armv7a.apk ]; then cp -f EasyBrowser-2.7.2-armv7a.apk "$HOME/EasyBrowser-2.7.2-armv7a.apk"; fi
 git branch -D armv7-apk 2>/dev/null || true
 git checkout --orphan armv7-apk
 echo "publish: on branch $(git branch --show-current)"
 git rm -rf . >/dev/null 2>&1 || true
-if [ -f EasyBrowser-2.7.2-armv7a.apk ]; then git add -f EasyBrowser-2.7.2-armv7a.apk; fi
 git add -f build.log.txt
-git commit -m "armeabi-v7a release APK (build log included)" || true
+git commit -m "armeabi-v7a build log (APK uploaded as Release asset)" || true
 git push -f origin armv7-apk
-echo "=== DONE exit=$BUILD_EXIT pushed armv7-apk ==="
+echo "log branch pushed"
+
+# Upload APK + log as Release assets using codespace git credentials
+TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null | sed -n 's/^password=//p')
+if [ -n "$TOKEN" ] && [ -f "$HOME/EasyBrowser-2.7.2-armv7a.apk" ]; then
+  TAG="armv7-2.7.2-$(date +%Y%m%d%H%M)"
+  cat > /tmp/rel.json <<JSONEOF
+{"tag_name":"$TAG","name":"EasyBrowser 2.7.2 armeabi-v7a smallest","body":"Smallest signed armeabi-v7a release APK, built in GitHub Codespace (armv7-smallest branch).","prerelease":true}
+JSONEOF
+  REL=$(curl -s -X POST -H "Authorization: token $TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/donald-trumpet/EasyBrowser/releases --data @/tmp/rel.json)
+  echo "release create: $REL" | head -c 400; echo
+  UPLOAD=$(echo "$REL" | grep -o 'https://uploads.github.com[^"]*' | head -1 | sed 's/{.*$//')
+  if [ -n "$UPLOAD" ]; then
+    echo "uploading APK asset..."
+    curl -s -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/vnd.android.package-archive" --data-binary @"$HOME/EasyBrowser-2.7.2-armv7a.apk" "$UPLOAD?name=EasyBrowser-2.7.2-armv7a.apk" | head -c 400; echo
+    echo "uploading log asset..."
+    curl -s -X POST -H "Authorization: token $TOKEN" -H "Content-Type: text/plain" --data-binary @build.log.txt "$UPLOAD?name=build.log.txt" | head -c 400; echo
+  else
+    echo "release upload failed: no upload url"
+  fi
+else
+  echo "release upload skipped: TOKEN empty or APK missing"
+fi
+echo "=== DONE exit=$BUILD_EXIT ==="

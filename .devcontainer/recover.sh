@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Recovery (postStart): pushes any built APK + build log to armv7-apk2.
-# Runs after postCreate on creation and on every later codespace start.
+# Recovery (postStart): pushes the build log (small) to armv7-apk2.
+# The APK itself is delivered as a Release asset by build-apk.sh, since a
+# git push may exceed GitHub's 100 MB file limit.
 set -u
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 0
 LOG="$HOME/easybrowser-build.log"
@@ -16,11 +17,10 @@ git config user.name "donald-trumpet" 2>/dev/null || true
 git config user.email "84507470+donald-trumpet@users.noreply.github.com" 2>/dev/null || true
 git branch -D armv7-apk2 2>/dev/null || true
 git checkout --orphan armv7-apk2 2>/dev/null || exit 0
- echo "recover: on branch $(git branch --show-current)" >> "$HOME/recover.log" 2>/dev/null || true
+echo "recover: on branch $(git branch --show-current)" >> "$HOME/recover.log" 2>/dev/null || true
 git rm -rf . >/dev/null 2>&1 || true
-if [ -f "$HOME/recovered.apk" ]; then cp -f "$HOME/recovered.apk" EasyBrowser-2.7.2-armv7a.apk; git add -f EasyBrowser-2.7.2-armv7a.apk; fi
 if [ -f "$HOME/recovered.log" ]; then cp -f "$HOME/recovered.log" build.log.txt; git add -f build.log.txt; fi
-git commit -m "armeabi-v7a APK recovered at codespace start (build log included)" >/dev/null 2>&1 || true
+git commit -m "armeabi-v7a build log recovered at codespace start" >/dev/null 2>&1 || true
 git push -f origin armv7-apk2 >> "$HOME/recover.log" 2>&1 || true
 echo "recover done" >> "$HOME/recover.log"
 exit 0
